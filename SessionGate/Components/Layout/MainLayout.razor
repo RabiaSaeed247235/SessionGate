@@ -1,0 +1,43 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthenticationStateService AuthState
+
+<div class="layout">
+    <header class="site-header">
+        <a href="/" class="site-brand">
+            <span class="logo">SG</span>
+            <span>
+                <strong>SessionGate</strong>
+                <small>Account Centre</small>
+            </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+            <NavLink href="/" Match="NavLinkMatch.All">Dashboard</NavLink>
+            <NavLink href="/login">Sign In</NavLink>
+            <NavLink href="/profile">Profile</NavLink>
+        </nav>
+
+        <span class="header-pill @(AuthState.IsAuthenticated ? "on" : string.Empty)">
+            @(AuthState.IsAuthenticated ? "Signed in" : "Guest")
+        </span>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthState.StateChanged += HandleStateChanged;
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthState.StateChanged -= HandleStateChanged;
+    }
+}

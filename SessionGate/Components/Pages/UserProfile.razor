@@ -1,0 +1,50 @@
+@page "/profile"
+@implements IDisposable
+@inject AuthenticationStateService AuthState
+
+<article class="profile-panel">
+    <div class="profile-heading">
+        <span class="profile-icon">@(AuthState.IsAuthenticated ? "✓" : "—")</span>
+        <div>
+            <p class="panel-tag">USER PROFILE</p>
+            <h2>Account details</h2>
+        </div>
+    </div>
+
+    @if (AuthState.IsAuthenticated)
+    {
+        <div class="profile-message signed-in">
+            <h3>Welcome Rabia Saeed!</h3>
+            <p>You are logged in and your profile is available.</p>
+        </div>
+        <dl class="profile-row">
+            <dt>Authentication</dt>
+            <dd class="green">Logged In</dd>
+        </dl>
+    }
+    else
+    {
+        <div class="profile-message">
+            <h3>Please log in</h3>
+            <p>Your profile message will appear after authentication.</p>
+        </div>
+        <dl class="profile-row">
+            <dt>Authentication</dt>
+            <dd>Logged Out</dd>
+        </dl>
+    }
+</article>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthState.StateChanged += Refresh;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthState.StateChanged -= Refresh;
+    }
+}

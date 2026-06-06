@@ -1,0 +1,45 @@
+@page "/login"
+@implements IDisposable
+@inject AuthenticationStateService AuthState
+
+<article class="access-panel">
+    <p class="panel-tag">ACCOUNT ACCESS</p>
+    <h2>@(AuthState.IsAuthenticated ? "Session active" : "Sign in now")</h2>
+
+    @if (AuthState.IsAuthenticated)
+    {
+        <p class="panel-text">Your account session is currently active. Log out whenever you are finished.</p>
+        <div class="session-indicator active">
+            <span></span>
+            Authenticated
+        </div>
+        <button type="button" class="outline-button" @onclick="LogOut">Log Out</button>
+    }
+    else
+    {
+        <p class="panel-text">Log in to unlock your profile welcome message and view your access status.</p>
+        <div class="session-indicator">
+            <span></span>
+            Not authenticated
+        </div>
+        <button type="button" class="solid-button" @onclick="LogIn">Log In</button>
+    }
+</article>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthState.StateChanged += Refresh;
+    }
+
+    private void LogIn() => AuthState.LogIn();
+
+    private void LogOut() => AuthState.LogOut();
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthState.StateChanged -= Refresh;
+    }
+}

@@ -1,0 +1,36 @@
+@page "/"
+@implements IDisposable
+@inject AuthenticationStateService AuthState
+
+<PageTitle>SessionGate | Dashboard</PageTitle>
+
+<section class="intro">
+    <div>
+        <p class="intro-label">AUTHENTICATION DASHBOARD</p>
+        <h1>Control your account access</h1>
+        <p class="intro-copy">A simple sign-in screen that shares one authentication state across the page.</p>
+    </div>
+    <div class="state-tile @(AuthState.IsAuthenticated ? "verified" : string.Empty)">
+        <small>Access state</small>
+        <strong>@(AuthState.IsAuthenticated ? "Verified account" : "Guest account")</strong>
+    </div>
+</section>
+
+<section class="workspace">
+    <Login />
+    <UserProfile />
+</section>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthState.StateChanged += Refresh;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthState.StateChanged -= Refresh;
+    }
+}
